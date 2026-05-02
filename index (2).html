@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamForge — AI Exam Paper Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">ExamForge</span>
+    </div>
+    <nav class="nav-pills">
+      <span class="pill active">Generator</span>
+      <span class="pill">Guide</span>
+    </nav>
+    <div class="header-badge">Powered by Groq · LLaMA</div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-tag">AI-Powered Exam Intelligence</div>
+    <h1 class="hero-title">Craft Perfect<br /><em>Exam Papers</em><br />Instantly</h1>
+    <p class="hero-sub">Upload notes or enter topics. Generate Bloom's Taxonomy-aligned MCQs, short &amp; long questions, and complete exam papers with separate answer keys.</p>
+  </section>
+
+  <!-- Main App -->
+  <main class="app-container">
+
+    <!-- Step 1: Configuration -->
+    <div class="card config-card" id="step1">
+      <div class="card-header">
+        <span class="step-badge">01</span>
+        <div>
+          <h2 class="card-title">Exam Configuration</h2>
+          <p class="card-desc">Set your subject details and difficulty</p>
+        </div>
+      </div>
+      <div class="config-grid">
+        <div class="field-group">
+          <label class="field-label">Subject</label>
+          <input type="text" id="subject" class="field-input" placeholder="e.g. Biology, Physics, History…" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Class / Grade Level</label>
+          <select id="classLevel" class="field-input">
+            <option value="">Select level…</option>
+            <option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+            <option>Grade 9</option><option>Grade 10</option>
+            <option>O-Level / Grade 11</option><option>A-Level / Grade 12</option>
+            <option>Undergraduate</option><option>Postgraduate</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Difficulty Level</label>
+          <div class="difficulty-selector">
+            <button class="diff-btn" data-level="easy">Easy</button>
+            <button class="diff-btn active" data-level="medium">Medium</button>
+            <button class="diff-btn" data-level="hard">Hard</button>
+            <button class="diff-btn" data-level="mixed">Mixed</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Language</label>
+          <select id="language" class="field-input">
+            <option value="English">English</option>
+            <option value="Urdu">Urdu</option>
+            <option value="Arabic">Arabic</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Input Mode -->
+    <div class="card input-card" id="step2">
+      <div class="card-header">
+        <span class="step-badge">02</span>
+        <div>
+          <h2 class="card-title">Content Input</h2>
+          <p class="card-desc">Choose your input method</p>
+        </div>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="topics">Topics Only</button>
+        <button class="mode-tab" data-mode="subtopics">Topics + Subtopics</button>
+        <button class="mode-tab" data-mode="notes">Upload Notes</button>
+      </div>
+
+      <!-- Mode: Topics -->
+      <div class="mode-panel active" id="mode-topics">
+        <div class="field-group">
+          <label class="field-label">Topics <span class="field-hint">(one per line or comma-separated)</span></label>
+          <textarea id="topicsInput" class="field-textarea" rows="5" placeholder="Photosynthesis&#10;Cell Division&#10;Genetic Inheritance"></textarea>
+        </div>
+      </div>
+
+      <!-- Mode: Topics + Subtopics -->
+      <div class="mode-panel" id="mode-subtopics">
+        <div class="subtopics-builder" id="subtopicsBuilder">
+          <div class="topic-row">
+            <input type="text" class="field-input topic-name" placeholder="Topic (e.g. Photosynthesis)" />
+            <input type="text" class="field-input subtopic-name" placeholder="Subtopics (e.g. Light reactions, Calvin cycle)" />
+            <button class="icon-btn remove-row" title="Remove">✕</button>
+          </div>
+        </div>
+        <button class="btn-ghost" id="addTopicRow">+ Add Topic</button>
+      </div>
+
+      <!-- Mode: Notes Upload -->
+      <div class="mode-panel" id="mode-notes">
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">📄</div>
+          <p class="upload-title">Drop your notes here</p>
+          <p class="upload-sub">TXT, PDF text content, or paste below</p>
+          <button class="btn-ghost" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+          <input type="file" id="fileInput" accept=".txt,.pdf" style="display:none" />
+        </div>
+        <div class="field-group" style="margin-top:1rem">
+          <label class="field-label">Or paste notes directly</label>
+          <textarea id="notesInput" class="field-textarea" rows="8" placeholder="Paste your lecture notes, textbook content, or any study material here…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Generation Type -->
+    <div class="card gen-card" id="step3">
+      <div class="card-header">
+        <span class="step-badge">03</span>
+        <div>
+          <h2 class="card-title">Question Type</h2>
+          <p class="card-desc">What do you want to generate?</p>
+        </div>
+      </div>
+
+      <div class="gen-buttons">
+        <button class="gen-btn" data-type="mcq">
+          <span class="gen-icon">◉</span>
+          <span class="gen-label">MCQs</span>
+          <span class="gen-desc">Multiple choice questions</span>
+        </button>
+        <button class="gen-btn" data-type="short">
+          <span class="gen-icon">✏</span>
+          <span class="gen-label">Short Questions</span>
+          <span class="gen-desc">Brief answer questions</span>
+        </button>
+        <button class="gen-btn" data-type="long">
+          <span class="gen-icon">📝</span>
+          <span class="gen-label">Long Questions</span>
+          <span class="gen-desc">Essay/detailed questions</span>
+        </button>
+        <button class="gen-btn star-btn" data-type="full">
+          <span class="gen-icon">⭐</span>
+          <span class="gen-label">Full Exam Paper</span>
+          <span class="gen-desc">Complete exam + answer key</span>
+        </button>
+      </div>
+
+      <!-- Full Paper Options -->
+      <div class="full-paper-opts" id="fullPaperOpts" style="display:none">
+        <div class="opts-header">Full Paper Configuration</div>
+        <div class="opts-grid">
+          <div class="field-group">
+            <label class="field-label">Number of MCQs</label>
+            <input type="number" id="numMCQ" class="field-input" value="10" min="1" max="50" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Short Questions</label>
+            <input type="number" id="numShort" class="field-input" value="5" min="1" max="20" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Long Questions</label>
+            <input type="number" id="numLong" class="field-input" value="3" min="1" max="10" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Total Marks</label>
+            <input type="number" id="totalMarks" class="field-input" value="100" min="10" />
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-generate" id="generateBtn">
+        <span class="btn-text">Generate Now</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- Output Section -->
+    <div class="card output-card" id="outputSection" style="display:none">
+      <div class="card-header">
+        <span class="step-badge">04</span>
+        <div>
+          <h2 class="card-title">Generated Content</h2>
+          <p class="card-desc" id="outputMeta"></p>
+        </div>
+        <div class="output-actions" id="outputActions">
+          <button class="btn-download" id="downloadPaper">
+            <span>📄</span> Question Paper
+          </button>
+          <button class="btn-download secondary" id="downloadKey">
+            <span>🗝</span> Answer Key
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab switcher for paper/key -->
+      <div class="output-tabs" id="outputTabs">
+        <button class="out-tab active" data-panel="paper">Question Paper</button>
+        <button class="out-tab" data-panel="key">Answer Key</button>
+      </div>
+
+      <div class="output-panel active" id="panel-paper">
+        <div class="output-content" id="paperContent"></div>
+      </div>
+      <div class="output-panel" id="panel-key">
+        <div class="output-content" id="keyContent"></div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-overlay" id="loadingOverlay" style="display:none">
+      <div class="loading-card">
+        <div class="loading-spinner">
+          <div class="spinner-ring"></div>
+          <div class="spinner-ring r2"></div>
+          <div class="spinner-ring r3"></div>
+        </div>
+        <p class="loading-title">Generating your exam…</p>
+        <p class="loading-sub" id="loadingStatus">Connecting to Groq API</p>
+        <div class="loading-bar"><div class="loading-fill" id="loadingFill"></div></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span>ExamForge © 2025 · Built with Groq + LLaMA</span>
+    <span class="footer-sep">·</span>
+    <span>Set <code>GROQ_API_KEY</code> in Vercel environment variables</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

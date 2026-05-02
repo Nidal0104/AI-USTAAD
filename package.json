@@ -1,0 +1,14 @@
+{
+  "name": "examforge",
+  "version": "1.0.0",
+  "description": "AI-powered exam paper generator using Groq LLaMA via Vercel Serverless Functions",
+  "private": true,
+  "engines": {
+    "node": ">=18.x"
+  },
+ 
+  "dependencies": {},
+  "devDependencies": {
+    "vercel": "^34.0.0"
+  }
+}
